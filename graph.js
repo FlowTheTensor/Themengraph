@@ -38,12 +38,14 @@
       var n = { typ: a.in ? 'gruppe' : 'ast', id: k + '/' + a.id, name: a.name, seite: a.in ? eltern.seite : (a.seite || 'rechts'), eltern: eltern, kinder: [], tiefe: eltern.tiefe + 1 };
       aeste[a.id] = n; return n;
     }
+    /* Plan des Faches: dunkler Knoten oben in der Mitte */
+    if(x.plan) root.kinder.push({ typ: 'blatt', plan: true, l: x.plan, name: x.plan.kurz, eltern: root, seite: 'oben', tiefe: 1 });
     (x.aeste || []).forEach(function(a){ if(!a.in) root.kinder.push(neuerAst(a, root)); });
     var gruppen = (x.aeste || []).filter(function(a){ return a.in && aeste[a.in]; }).map(function(a){ return neuerAst(a, aeste[a.in]); });
     LERNSITUATIONEN.forEach(function(l){
       if(l.fach !== k) return;
       var ziele = [].concat(l.ast || []).filter(function(a){ return aeste[a]; });
-      if(l.direkt || !(x.aeste || []).length){ root.kinder.push({ typ: 'blatt', l: l, name: l.kurz || l.title, eltern: root, seite: l.direkt || (root.kinder.length % 2 ? 'links' : 'rechts'), tiefe: 1 }); return; }
+      if(l.direkt || !(x.aeste || []).length){ root.kinder.push({ typ: 'blatt', l: l, name: l.kurz || l.title, eltern: root, seite: l.direkt || (root.kinder.filter(function(n){ return !n.plan; }).length % 2 ? 'links' : 'rechts'), tiefe: 1 }); return; }
       if(!ziele.length){ if(!aeste._w) root.kinder.push(neuerAst({ id: '_w', name: 'Weitere', seite: 'links' }, root)); ziele = ['_w']; }
       ziele.forEach(function(a){ aeste[a].kinder.push({ typ: 'blatt', l: l, name: l.kurz || l.title, eltern: aeste[a], seite: aeste[a].seite, tiefe: aeste[a].tiefe + 1 }); });
     });
@@ -82,7 +84,7 @@
           ordne(true);
         });
       }
-      el.className = 'g-n g-' + n.typ + (n.typ === 'blatt' && n.tiefe === 1 ? ' g-direkt' : '') + (n.tiefe > 2 ? ' g-tief' : ''); n.el = el; el.draggable = false; stage.appendChild(el); greifbar(n);
+      el.className = 'g-n g-' + n.typ + (n.typ === 'blatt' && n.tiefe === 1 ? ' g-direkt' : '') + (n.plan ? ' g-plan' : '') + (n.tiefe > 2 ? ' g-tief' : ''); n.el = el; el.draggable = false; stage.appendChild(el); greifbar(n);
       n.dx = n.dy = n.vx = n.vy = 0;
       if(n.eltern){ n.linie = document.createElementNS(NS, 'path'); n.linie.setAttribute('class', 'ast'); svg.appendChild(n.linie);
         n.strom = document.createElementNS(NS, 'path'); n.strom.setAttribute('class', 'strom'); svg.appendChild(n.strom); }
@@ -134,7 +136,7 @@
     if(!G || !stage.clientWidth) return;
     var W = stage.clientWidth, schmal = W < 1060, H;
     G.schmal = schmal;
-    var lw = W < 1240 ? Math.max(244, W * .235) : 290, bw = W < 1240 ? 176 : 208, rb = 128;
+    var lw = W < 1240 ? Math.max(244, W * .235) : 290, bw = W < 1240 ? 184 : 208, rb = 128;
     stage.classList.toggle('eng', !schmal && W < 1240);
     var alleOffen = true;
     G.knoten.forEach(function(n){
@@ -145,7 +147,7 @@
         n.el.lastChild.textContent = (o ? '− ' : '+ ') + blaetter(n);
         n.el.setAttribute('aria-label', n.name + ', ' + plural(blaetter(n), 'Lernsituation', 'Lernsituationen'));
       }
-      n.w = n.typ === 'root' ? rb : schmal ? W - (n.tiefe - 1) * 26 - 30 : n.typ === 'ast' || (n.tiefe === 1 && G.root.spalte) ? bw : lw - Math.max(0, n.tiefe - 2) * 26;
+      n.w = n.typ === 'root' ? rb : n.plan ? (W < 1240 && !schmal ? 172 : 194) : schmal ? W - (n.tiefe - 1) * 26 - 30 : n.typ === 'ast' || (n.tiefe === 1 && G.root.spalte) ? bw : lw - Math.max(0, n.tiefe - 2) * 26;
       n.el.style.width = n.w + 'px';
     });
     G.knoten.forEach(function(n){
@@ -156,9 +158,11 @@
       n.hinweis.classList.toggle('zu', zu > 0);
       n.hinweis.setAttribute('aria-label', n.hinweis.title + (zu ? '. ' + zu + ' davon zugeklappt, jetzt aufklappen' : '. Hervorheben'));
     });
-    function reihen(n){ var r = []; if(istOffen(n)) n.kinder.forEach(function(c){ r.push(c); if(c.kinder) r = r.concat(reihen(c)); }); return r; }
+    function reihen(n){ var r = []; if(istOffen(n)) n.kinder.forEach(function(c){ if(c.plan) return; r.push(c); if(c.kinder) r = r.concat(reihen(c)); }); return r; }
+    var plan = G.root.kinder.filter(function(n){ return n.plan; })[0];
     if(schmal){
-      G.root.tx = 0; G.root.ty = 0; var y = rb + 22;
+      G.root.tx = 0; G.root.ty = plan ? plan.h + 34 : 0; var y = G.root.ty + rb + 22;
+      if(plan){ plan.tx = Math.max(0, (W - plan.w) / 2); plan.ty = 0; }
       reihen(G.root).forEach(function(n){ n.tx = 30 + (n.tiefe - 1) * 26; n.ty = y; y += n.h + 12; });
       H = y + 8;
     } else {
@@ -169,8 +173,9 @@
         });
         return { s: s, bl: bl, h: bl.reduce(function(a, b){ return a + b.h; }, 0) + Math.max(0, bl.length - 1) * 64 };
       });
-      H = Math.max(420, Math.min(760, window.innerHeight - 330), seiten[0].h + 20, seiten[1].h + 20);
+      H = Math.max(plan ? 2 * (rb / 2 + 112 + plan.h) : 420, Math.min(760, window.innerHeight - 330), seiten[0].h + 20, seiten[1].h + 20);
       G.root.tx = (W - rb) / 2; G.root.ty = (H - rb) / 2;
+      if(plan){ plan.tx = (W - plan.w) / 2; plan.ty = G.root.ty - 112 - plan.h; }
       seiten.forEach(function(s){
         var yy = (H - s.h) / 2, rechts = s.s === 'rechts', mitte = (W / 2 - rb / 2 - lw - bw) / 2;
         s.bl.forEach(function(b){

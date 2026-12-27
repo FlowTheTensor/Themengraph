@@ -3,6 +3,7 @@
    -----------------------------------------------------------------------------
    FAECHER
      kuerzel, name : Beschriftung; jahr = Schuljahr
+     plan          : dunkler Knoten oben in der Mitte – { kurz, title, url, icon }
      aeste         : Knoten 1. Ordnung – { id, name, seite: "links" | "rechts" }
                      mit  in: "id"  wird daraus eine Gruppe innerhalb eines Astes.
                      Ohne aeste hängen die Lernsituationen direkt am Fach.
@@ -20,6 +21,7 @@
 var FAECHER = [
   {
     kuerzel: "ITec", name: "Informationstechnik", jahr: 1,
+    plan: { kurz: "Linienplan", title: "Linienplan ITec für Schüler", url: "https://flowthetensor.github.io/Linienplan-ITec/", icon: "linien" },
     aeste: [
       { id: "zahlen", name: "Zahlensysteme", seite: "links" },
       { id: "prog", name: "Programmierung", seite: "links" },
@@ -29,6 +31,7 @@ var FAECHER = [
   },
   {
     kuerzel: "KoKI", name: "Konzepte der Künstlichen Intelligenz", jahr: 2,
+    plan: { kurz: "Bauplan pib", title: "Bauplan pib für Schüler", url: "https://flowthetensor.github.io/Bauplan-KoKI/", icon: "roboter" },
     aeste: [
       { id: "unueberwacht", name: "Unüberwachtes Lernen", seite: "links" },
       { id: "bestaerkend", name: "Bestärkendes Lernen", seite: "links" },
@@ -40,7 +43,8 @@ var FAECHER = [
     ]
   },
   {
-    kuerzel: "µC", name: "Mikrocontrollertechnik", jahr: 2
+    kuerzel: "µC", name: "Mikrocontrollertechnik", jahr: 2,
+    plan: { kurz: "Projektplan", title: "Projektplan: Entwicklungsbüro JPS Embedded", url: "https://flowthetensor.github.io/Projektplan-MCT/", icon: "gantt" }
   }
 ];
 
@@ -147,12 +151,9 @@ var LERNSITUATIONEN = [
   { fach: "µC", direkt: "rechts", kurz: "Digitaler Zwilling", icon: "board",
     title: "Arduino – Digitaler Zwilling",
     url: "https://flowthetensor.github.io/ArduinoDigZwilling/#uno" },
-  { fach: "µC", direkt: "rechts", kurz: "JPS App Lab", icon: "editor",
+  { fach: "µC", direkt: "links", kurz: "JPS App Lab", icon: "editor",
     title: "JPS App Lab",
     verwandt: ["Digitaler Zwilling"],
     bald: true   // noch nicht veröffentlicht; zum Freischalten durch  url: "https://…"  ersetzen
-  },
-  { fach: "µC", direkt: "links", kurz: "Projektplan", icon: "gantt",
-    title: "Projektplan: Entwicklungsbüro JPS Embedded",
-    url: "https://flowthetensor.github.io/Projektplan-MCT/" }
+  }
 ];
