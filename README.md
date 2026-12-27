@@ -75,7 +75,7 @@ Vorschlag für die Namensnennung: *„Themengraph“ von Christoph Rothaug, Jako
 
 | Bestandteil | Rechte |
 |---|---|
-| `assets/logo-jps.png`, `assets/logo-jps-hell.png` | Logo der Jakob-Preh-Schule – alle Rechte bei der Schule |
+| `assets/logo-jps.png` | Logo der Jakob-Preh-Schule – alle Rechte bei der Schule |
 | `assets/fonts/` (Quicksand, Inter, JetBrains Mono) | SIL Open Font License 1.1, Lizenztexte liegen im Ordner |
 
 Die verlinkten Lernsituationen haben eigene Lizenzangaben.
