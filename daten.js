@@ -25,6 +25,7 @@ var FAECHER = [
     aeste: [
       { id: "zahlen", name: "Zahlensysteme", seite: "links" },
       { id: "prog", name: "Programmierung", seite: "links" },
+      { id: "system", name: "Betriebssysteme & Container", seite: "links" },
       { id: "netz", name: "Netzwerktechnik", seite: "rechts" },
       { id: "rechner", name: "Rechneraufbau", seite: "rechts" }
     ]
@@ -68,6 +69,14 @@ var LERNSITUATIONEN = [
   { fach: "ITec", ast: "prog", kurz: "Tresorknacker", icon: "tresor",
     title: "Tresorknacker",
     url: "https://flowthetensor.github.io/LS-Tresorknacker/" },
+  { fach: "ITec", ast: "system", kurz: "Linux Unhatched", icon: "terminal",
+    title: "Linux Unhatched (Cisco Networking Academy)",
+    url: "https://www.netacad.com/courses/linux-unhatched",
+    aufgabe: ["Online-Kurs"] },
+  { fach: "ITec", ast: "system", kurz: "Docker Essentials", icon: "container",
+    title: "Docker Essentials (Cognitive Class)",
+    url: "https://cognitiveclass.ai/courses/docker-essentials",
+    aufgabe: ["Online-Kurs"] },
 
   /* ----- KoKI ----- */
   { fach: "KoKI", ast: "klassisch", kurz: "Lineare Regression", icon: "gerade",

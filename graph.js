@@ -185,6 +185,13 @@
           yy += b.h + 64;
         });
       });
+      if(plan){
+        /* Plan bleibt frei: über jeden Knoten 1. Ordnung rücken, der auf gleicher Höhe dicht daneben liegt */
+        G.root.kinder.filter(function(n){ return !n.plan && n.tx < plan.tx + plan.w + 24 && plan.tx < n.tx + n.w + 24; })
+          .sort(function(a, b){ return b.ty - a.ty; })
+          .forEach(function(n){ if(n.ty < plan.ty + plan.h + 14 && plan.ty < n.ty + n.h + 14) plan.ty = n.ty - plan.h - 24; });
+        if(plan.ty < 0){ var dazu = -plan.ty; G.knoten.forEach(function(n){ n.ty += dazu; }); H += dazu; }
+      }
     }
     G.W = W; G.H = H;
     G.knoten.forEach(function(n, i){
